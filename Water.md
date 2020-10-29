@@ -7,4 +7,11 @@
    * 注：常用的_ProjectionParams实际是 Vector4f(device.GetInvertProjectionMatrix() ? -1.0f : 1.0f, projNear, projFar, invFar，一般用_ProjectionParams.g来参与屏幕坐标或深度坐标的计算。
 
 ## 其他：关于SSR
-   * 对于tl的water有两种反射，一种是ssr，另一种就是反射图。SSR将计算重点集中在了观察空间，通过深度贴图获取深度，继而可以计算出观察空间下的位置，通过延迟渲染获取法线，然后便可以得到反射后的光线方向；之后通过比对光线路径上的点的深度，即可获得近似反射的效果。
+   * 对于tl的water有两种反射，一种是ssr，另一种就是反射图。SSR基本原理是将计算重点集中在了观察空间，通过深度贴图获取深度，继而可以计算出观察空间下的位置，通过延迟渲染获取法线，然后便可以得到反射后的光线方向；之后通过比对光线路径上的点的深度，即可获得近似反射的效果。额外需要一次背面渲染，同上一次的深度做差值，从而得到深度的厚度，用来在步进计算中判断是否在反射路线上相交。
+   * 在tl的ssr当中最费的也是类似raymarch的计算。
+   * unity_CameraProjection 相机投影矩阵:
+     > m00 = 2.0F * near / (right - left);
+
+     > m11 = 2.0F * near / (top - bottom);
+
+     > m22 = -(far + near) / (far - near);
