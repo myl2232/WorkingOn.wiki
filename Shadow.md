@@ -10,3 +10,4 @@
   * https://blog.csdn.net/BugRunner/article/details/7366762 关于csm优化的一些细节，在unity当中已有实现。
 
   * 如果启用build-in中的ScreenSpaceShadows，会开启屏幕空间阴影。首先需要从当前摄像机处观察到的深度纹理，如果是deferred shading，那么已经有深度图了。但是因为是前向，所以会把场景全画一遍深度图，此时无论在QualitySettings当中是如何选择，一定会开启cascade，即便只是只有一级的Cascade。其次，从光源出发得到从该光源处观察到的深度纹理，也被称为这个光源的ShadowMap，会从屏幕空间做一次Collect Shadow。其中input是摄像机的深度纹理和光源的ShadowMap。这个过程概括来说就是把每一个像素根据它在摄像机深度纹理中的深度值得到世界空间坐标，再把它的坐标从世界空间转换到光源空间中，和光源的ShadowMap里面的深度值对比，如果大于ShadowMap中的深度距离，那么就说明光源无法照到，在阴影内。最后，在正常渲染物体为它计算阴影的时候，只需要按照当前处理的fragment在屏幕空间中的位置对得到的屏幕空间阴影图ScreenSpaceshadowMap采样就可以了。基本步骤：depth Pass-> shadow Casters->Collect shadow->draw geometry+ sample shadow。
+> 深度图储存着投影空间下的z轴坐标，投影空间的坐标则是float4(screenUV * 2 - 1, depth, 1)，再通过传入的VP矩阵的逆矩阵，也就是(projection * view).inverse，将深度转换到世界坐标，也就拥有了每个像素的世界坐标，shadowmap同理，最后比较两点距离灯光距离即可判断是否被遮挡，是否投影。
