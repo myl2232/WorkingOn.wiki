@@ -9,4 +9,4 @@
   * 对于Cascade shadow，正常来说只需要在GraphicSetting当中开启，并且在Quality当中设定cascade层级（0,2,4）。基本原理上是对相机方向做多级渲染，由光照方向提出一个球体来同相机裁剪区间相交，原本应该是AABB的光源视椎体，用球体也是为了避免Flickering抖动，因为两帧之间如果相机移动过快，可能导致同样区域SM的有效分辨率变化极大，所以采用了球去做相交检测。mobile平台默认cascade为1.
   * https://blog.csdn.net/BugRunner/article/details/7366762 关于csm优化的一些细节，在unity当中已有实现。
 
-  * 如果启用build-in中的ScreenSpaceShadows，会开启屏幕空间阴影。首先需要从当前摄像机处观察到的深度纹理，如果是deferred shading，那么已经有深度图了。但是因为是前向，所以会把场景全画一遍深度图，此时无论在QualitySettings当中是如何选择，一定会开启cascade，即便只是只有一级的Cascade。
+  * 如果启用build-in中的ScreenSpaceShadows，会开启屏幕空间阴影。首先需要从当前摄像机处观察到的深度纹理，如果是deferred shading，那么已经有深度图了。但是因为是前向，所以会把场景全画一遍深度图，此时无论在QualitySettings当中是如何选择，一定会开启cascade，即便只是只有一级的Cascade。其次，从光源出发得到从该光源处观察到的深度纹理，也被称为这个光源的ShadowMap，会从屏幕空间做一次Collect Shadow。这个过程概括来说就是把每一个像素根据它在摄像机深度纹理中的深度值得到世界空间坐标，再把它的坐标从世界空间转换到光源空间中，和光源的ShadowMap里面的深度值对比，如果大于ShadowMap中的深度距离，那么就说明光源无法照到，在阴影内。
