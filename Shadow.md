@@ -7,3 +7,4 @@
 起初只挂在单一角色上，每个角色独立占用一个RT，至少512x512。后期改造为多人占用一个RT，可以至少是1024x1024。在Timeline下，可能更多需要单人自阴影，可以提供更好的细节效果。在游戏运行中，使用多人自阴影
 。
   * 对于Cascade shadow，正常来说只需要在GraphicSetting当中开启，并且在Quality当中设定cascade层级（0,2,4）。如果启用build-in中的ScreenSpaceShadows，会开启深度渲染。此时无论在QualitySettings当中是如何选择，一定会开启cascade，即便只是只有一级的Cascade。基本原理上是对相机方向做多级渲染，由光照方向提出一个球体来同相机裁剪区间相交，原本应该是AABB的光源视椎体，用球体也是为了避免Flickering抖动，因为两帧之间如果相机移动过快，可能导致同样区域SM的有效分辨率变化极大，所以采用了球去做相交检测。
+  * https://blog.csdn.net/BugRunner/article/details/7366762 关于csm优化的一些细节，在unity当中已有实现。
